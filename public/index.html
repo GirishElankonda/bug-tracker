@@ -4,690 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bug Tracker – Track & Resolve Issues</title>
-  <meta name="description" content="A premium bug tracker to log, manage, and resolve software issues." />
+  <meta name="description" content="A premium role-based bug tracker to log, manage, and resolve software issues." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    /* ===== RESET & BASE ===== */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg-dark: #0f0f1a;
-      --bg-card: rgba(255, 255, 255, 0.04);
-      --bg-card-hover: rgba(255, 255, 255, 0.07);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --glass-strong: rgba(255, 255, 255, 0.12);
-      --accent: #6c63ff;
-      --accent-glow: rgba(108, 99, 255, 0.35);
-      --accent-hover: #7b73ff;
-      --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.12);
-      --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.12);
-      --yellow: #fbbf24;
-      --yellow-bg: rgba(251, 191, 36, 0.12);
-      --text-primary: #f1f1f4;
-      --text-secondary: rgba(241, 241, 244, 0.55);
-      --text-muted: rgba(241, 241, 244, 0.35);
-      --input-bg: rgba(255, 255, 255, 0.06);
-      --input-border: rgba(255, 255, 255, 0.1);
-      --input-focus: rgba(108, 99, 255, 0.4);
-      --radius: 12px;
-      --radius-lg: 20px;
-      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-dark);
-      color: var(--text-primary);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Animated background */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -50%; left: -50%;
-      width: 200%; height: 200%;
-      background:
-        radial-gradient(circle at 30% 20%, rgba(108, 99, 255, 0.08) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.05) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(248, 113, 113, 0.03) 0%, transparent 50%);
-      animation: bgShift 20s ease-in-out infinite alternate;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    @keyframes bgShift {
-      0%   { transform: translate(0, 0) rotate(0deg); }
-      100% { transform: translate(-5%, -3%) rotate(3deg); }
-    }
-
-    /* ===== AUTH SCREEN ===== */
-    .auth-screen {
-      position: relative;
-      z-index: 1;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-    }
-
-    .auth-container {
-      width: 100%;
-      max-width: 420px;
-      text-align: center;
-    }
-
-    .auth-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.7rem;
-      margin-bottom: 2rem;
-    }
-
-    .auth-logo .logo-icon {
-      width: 52px;
-      height: 52px;
-      background: linear-gradient(135deg, var(--accent), #a78bfa);
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      box-shadow: 0 4px 24px var(--accent-glow);
-    }
-
-    .auth-logo h1 {
-      font-size: 1.8rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .auth-subtitle {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      margin-bottom: 2.5rem;
-      line-height: 1.5;
-    }
-
-    /* Clerk mount point styling wrapper */
-    .auth-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3), 0 0 60px rgba(108, 99, 255, 0.08);
-    }
-
-    /* Clerk components will render inside this div */
-    #clerk-sign-in, #clerk-sign-up {
-      min-height: 200px;
-    }
-
-    .auth-toggle {
-      margin-top: 1.5rem;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    .auth-toggle a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      cursor: pointer;
-      transition: color var(--transition);
-    }
-
-    .auth-toggle a:hover {
-      color: var(--accent-hover);
-      text-decoration: underline;
-    }
-
-    /* Loading state for auth */
-    .auth-loading {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      padding: 3rem 0;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    /* ===== APP LAYOUT ===== */
-    .app-wrapper {
-      position: relative;
-      z-index: 1;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 1.5rem 4rem;
-    }
-
-    /* ===== TOP NAV ===== */
-    .top-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.25rem 0;
-      margin-bottom: 1rem;
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .top-nav .nav-logo {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .top-nav .nav-logo .logo-icon {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, var(--accent), #a78bfa);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      box-shadow: 0 2px 12px var(--accent-glow);
-    }
-
-    .top-nav .nav-logo span {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .nav-user {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .user-info {
-      text-align: right;
-    }
-
-    .user-info .user-name {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .user-info .user-email {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .user-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #a78bfa);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #fff;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .user-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .btn-signout {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.45rem 0.85rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border: 1px solid var(--glass-border);
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-
-    .btn-signout:hover {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-
-    /* ===== PAGE HEADER ===== */
-    .page-header {
-      text-align: center;
-      margin-bottom: 2rem;
-      padding-top: 1rem;
-    }
-
-    .page-header h2 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .page-header p {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      margin-top: 0.25rem;
-    }
-
-    /* ===== TOOLBAR ===== */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .toolbar-left  { display: flex; align-items: center; gap: 0.5rem; }
-    .toolbar-right { display: flex; align-items: center; gap: 0.5rem; }
-
-    .bug-count {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .bug-count span {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* ===== BUTTONS ===== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.6rem 1.1rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      background: var(--bg-card);
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: all var(--transition);
-      backdrop-filter: blur(8px);
-      letter-spacing: 0.01em;
-    }
-
-    .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(255,255,255,0.15);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-    }
-
-    .btn:active { transform: translateY(0); }
-
-    .btn.primary {
-      background: linear-gradient(135deg, var(--accent), #8b7bff);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 4px 20px var(--accent-glow);
-    }
-
-    .btn.primary:hover {
-      background: linear-gradient(135deg, var(--accent-hover), #9b8dff);
-      box-shadow: 0 6px 28px var(--accent-glow);
-      transform: translateY(-2px);
-    }
-
-    .btn.ghost {
-      background: transparent;
-      border-color: transparent;
-      color: var(--text-secondary);
-    }
-
-    .btn.ghost:hover {
-      background: var(--bg-card);
-      color: var(--text-primary);
-    }
-
-    .btn .icon { font-size: 1rem; line-height: 1; }
-
-    /* ===== FILTER PILLS ===== */
-    .filter-bar {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .filter-pill {
-      padding: 0.4rem 0.9rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 500;
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      background: transparent;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-
-    .filter-pill:hover, .filter-pill.active {
-      background: var(--bg-card-hover);
-      color: var(--text-primary);
-      border-color: rgba(255,255,255,0.15);
-    }
-
-    .filter-pill.active {
-      background: rgba(108, 99, 255, 0.15);
-      color: var(--accent);
-      border-color: rgba(108, 99, 255, 0.3);
-    }
-
-    /* ===== BUG LIST ===== */
-    .bug-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .bug-item {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding: 1rem 1.25rem;
-      background: var(--bg-card);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius);
-      cursor: default;
-      transition: all var(--transition);
-      animation: fadeSlideIn 0.35s ease forwards;
-      opacity: 0;
-    }
-
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .bug-item:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(255,255,255,0.12);
-      transform: translateX(4px);
-    }
-
-    .bug-item .priority-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .priority-dot.high   { background: var(--red);    box-shadow: 0 0 8px var(--red); }
-    .priority-dot.medium { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
-    .priority-dot.low    { background: var(--green);  box-shadow: 0 0 8px var(--green); }
-
-    .bug-info       { flex: 1; min-width: 0; }
-    .bug-info .bug-title {
-      font-size: 0.9rem; font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    .bug-info .bug-meta {
-      font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;
-    }
-
-    .bug-status {
-      flex-shrink: 0;
-      font-size: 0.72rem; font-weight: 600;
-      padding: 0.3rem 0.7rem;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .status-open        { background: var(--red-bg);    color: var(--red); }
-    .status-closed      { background: var(--green-bg);  color: var(--green); }
-    .status-in-progress { background: var(--yellow-bg); color: var(--yellow); }
-
-    .bug-actions {
-      display: flex; gap: 0.3rem;
-      opacity: 0;
-      transition: opacity var(--transition);
-    }
-
-    .bug-item:hover .bug-actions { opacity: 1; }
-
-    .bug-actions button {
-      width: 30px; height: 30px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--input-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 8px;
-      color: var(--text-secondary);
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: all var(--transition);
-    }
-
-    .bug-actions button:hover {
-      background: var(--bg-card-hover);
-      color: var(--text-primary);
-    }
-
-    .bug-actions button.delete:hover {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-
-    /* ===== EMPTY STATE ===== */
-    .empty-state {
-      text-align: center;
-      padding: 4rem 2rem;
-      color: var(--text-muted);
-    }
-
-    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
-
-    .empty-state h3 {
-      font-size: 1.1rem; font-weight: 600;
-      color: var(--text-secondary); margin-bottom: 0.4rem;
-    }
-
-    .empty-state p { font-size: 0.85rem; }
-
-    /* ===== LOADING / SPINNER ===== */
-    .loading {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 1rem; padding: 4rem 2rem;
-      color: var(--text-muted); font-size: 0.85rem;
-    }
-
-    .spinner {
-      width: 32px; height: 32px;
-      border: 3px solid var(--glass-border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ===== MODAL OVERLAY ===== */
-    .modal-overlay {
-      position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 1000;
-      opacity: 0; visibility: hidden;
-      transition: all 0.3s ease;
-    }
-
-    .modal-overlay.visible { opacity: 1; visibility: visible; }
-
-    .modal-overlay.visible .modal-card {
-      transform: translateY(0) scale(1); opacity: 1;
-    }
-
-    .modal-card {
-      background: #1a1a2e;
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      width: 90%; max-width: 480px;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 60px var(--accent-glow);
-      transform: translateY(20px) scale(0.96);
-      opacity: 0;
-      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .modal-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 1.5rem;
-    }
-
-    .modal-header h2 { font-size: 1.2rem; font-weight: 700; }
-
-    .modal-close {
-      width: 34px; height: 34px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--input-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      color: var(--text-secondary);
-      cursor: pointer;
-      font-size: 1.2rem;
-      transition: all var(--transition);
-    }
-
-    .modal-close:hover { background: var(--red-bg); color: var(--red); }
-
-    /* ===== FORM ELEMENTS ===== */
-    .form-group { margin-bottom: 1.25rem; }
-
-    .form-group label {
-      display: block;
-      font-size: 0.8rem; font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 0.4rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 0.7rem 0.9rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.88rem;
-      color: var(--text-primary);
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 10px;
-      outline: none;
-      transition: all var(--transition);
-      -webkit-appearance: none;
-    }
-
-    .form-group input::placeholder,
-    .form-group textarea::placeholder { color: var(--text-muted); }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--input-focus);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .form-group textarea { resize: vertical; min-height: 80px; }
-    .form-group select   { cursor: pointer; }
-
-    .form-group select option {
-      background: #1a1a2e;
-      color: var(--text-primary);
-      padding: 0.5rem;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-
-    .form-actions {
-      display: flex; gap: 0.5rem;
-      justify-content: flex-end;
-      margin-top: 1.5rem;
-    }
-
-    .form-actions .btn { padding: 0.65rem 1.4rem; font-size: 0.85rem; }
-
-    /* ===== TOAST ===== */
-    .toast-container {
-      position: fixed; bottom: 1.5rem; right: 1.5rem;
-      z-index: 2000;
-      display: flex; flex-direction: column; gap: 0.5rem;
-    }
-
-    .toast {
-      padding: 0.8rem 1.2rem;
-      background: #1e1e36;
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      font-size: 0.82rem;
-      color: var(--text-primary);
-      box-shadow: var(--shadow);
-      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
-      display: flex; align-items: center; gap: 0.5rem;
-    }
-
-    .toast.success { border-left: 3px solid var(--green); }
-    .toast.error   { border-left: 3px solid var(--red); }
-    .toast.info    { border-left: 3px solid var(--accent); }
-
-    @keyframes toastIn  { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes toastOut { from { opacity: 1; transform: translateX(0); }   to { opacity: 0; transform: translateX(20px); } }
-
-    /* ===== VISIBILITY HELPERS ===== */
-    .hidden { display: none !important; }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 600px) {
-      .app-wrapper { padding: 0 1rem 3rem; }
-      .page-header h2 { font-size: 1.3rem; }
-      .toolbar { flex-direction: column; align-items: stretch; }
-      .toolbar-left, .toolbar-right { justify-content: center; }
-      .form-row { grid-template-columns: 1fr; }
-      .bug-item { flex-wrap: wrap; gap: 0.5rem; }
-      .bug-actions { opacity: 1; }
-      .nav-user .user-info { display: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
@@ -699,31 +20,24 @@
         <h1>Bug Tracker</h1>
       </div>
       <p class="auth-subtitle">Sign in to start tracking and squashing bugs with your team.</p>
-
       <div class="auth-card">
-        <!-- Loading placeholder shown while Clerk loads -->
         <div id="authLoading" class="auth-loading">
           <div class="spinner"></div>
           Loading authentication…
         </div>
-
-        <!-- Clerk mounts its Sign In UI here -->
         <div id="clerk-sign-in" class="hidden"></div>
-
-        <!-- Clerk mounts its Sign Up UI here -->
         <div id="clerk-sign-up" class="hidden"></div>
       </div>
-
       <p class="auth-toggle" id="authToggle">
         Don't have an account? <a id="toggleLink">Sign up</a>
       </p>
     </div>
   </div>
 
-  <!-- ==================== MAIN APP (hidden until authenticated) ==================== -->
+  <!-- ==================== MAIN APP ==================== -->
   <div id="appMain" class="app-wrapper hidden">
 
-    <!-- Top navigation bar -->
+    <!-- Top navigation -->
     <nav class="top-nav">
       <div class="nav-logo">
         <div class="logo-icon">🐛</div>
@@ -735,51 +49,114 @@
           <div class="user-email" id="userEmail"></div>
         </div>
         <div class="user-avatar" id="userAvatar"></div>
-        <button class="btn-signout" id="signOutBtn">
-          ⏻ Sign out
-        </button>
+        <button class="btn-signout" id="signOutBtn">⏻ Sign out</button>
       </div>
     </nav>
 
-    <!-- Page header -->
-    <div class="page-header">
-      <h2>Dashboard</h2>
-      <p>Track, manage, and squash bugs with ease</p>
+    <!-- Tab navigation -->
+    <div class="tab-nav" id="tabNav">
+      <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+      <button class="tab-btn" data-tab="bugs">🐛 Bugs</button>
+      <button class="tab-btn hidden" data-tab="admin" id="adminTabBtn">⚙️ Admin</button>
     </div>
 
-    <!-- Toolbar -->
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <span class="bug-count" id="bugCount">Loading bugs…</span>
+    <!-- ===== DASHBOARD TAB ===== -->
+    <div class="tab-content active" id="tab-dashboard">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p id="dashboardSubtitle">Track, manage, and squash bugs with ease</p>
       </div>
-      <div class="toolbar-right">
-        <button class="btn ghost" id="refreshBtn">
-          <span class="icon">↻</span> Refresh
-        </button>
-        <button class="btn primary" id="addBugBtn">
-          <span class="icon">＋</span> New Bug
-        </button>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card accent">
+          <div class="stat-icon">📋</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Bugs</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">🔴</div>
+          <div class="stat-value" id="statOpen">0</div>
+          <div class="stat-label">Open</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon">🟡</div>
+          <div class="stat-value" id="statProgress">0</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="statClosed">0</div>
+          <div class="stat-label">Closed</div>
+        </div>
+
+        <div class="stat-card accent">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" id="statReported">0</div>
+          <div class="stat-label">Reported By Me</div>
+        </div>
+      </div>
+
+      <div class="chart-section" id="chartSection">
+        <h3>Status Distribution</h3>
+        <div class="donut-chart" id="donutChart">
+          <div class="donut-hole">
+            <div class="donut-total" id="donutTotal">0</div>
+            <div class="donut-label">Total</div>
+          </div>
+        </div>
+        <div class="chart-legend" id="chartLegend"></div>
       </div>
     </div>
 
-    <!-- Filter pills -->
-    <div class="filter-bar">
-      <button class="filter-pill active" data-filter="all">All</button>
-      <button class="filter-pill" data-filter="open">Open</button>
-      <button class="filter-pill" data-filter="in-progress">In Progress</button>
-      <button class="filter-pill" data-filter="closed">Closed</button>
+    <!-- ===== BUGS TAB ===== -->
+    <div class="tab-content" id="tab-bugs">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="bug-count" id="bugCount">Loading bugs…</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn ghost" id="refreshBtn">
+            <span class="icon">↻</span> Refresh
+          </button>
+          <button class="btn primary" id="addBugBtn">
+            <span class="icon">＋</span> New Bug
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="open">Open</button>
+        <button class="filter-pill" data-filter="in-progress">In Progress</button>
+        <button class="filter-pill" data-filter="closed">Closed</button>
+      </div>
+
+      <ul class="bug-list" id="bugList">
+        <li class="loading" id="loadingState">
+          <div class="spinner"></div>
+          Fetching bugs…
+        </li>
+      </ul>
     </div>
 
-    <!-- Bug list -->
-    <ul class="bug-list" id="bugList">
-      <li class="loading" id="loadingState">
-        <div class="spinner"></div>
-        Fetching bugs…
-      </li>
-    </ul>
+    <!-- ===== ADMIN TAB ===== -->
+    <div class="tab-content" id="tab-admin">
+      <div class="page-header">
+        <h2>Admin Panel</h2>
+        <p>Manage user roles and permissions</p>
+      </div>
+      <div style="background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius);overflow:hidden;">
+        <table class="admin-table" id="adminTable">
+          <thead><tr><th>User</th><th>Email</th><th>Current Role</th><th>Change Role</th></tr></thead>
+          <tbody id="adminTableBody">
+            <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading users…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
-  <!-- ==================== ADD/EDIT BUG MODAL ==================== -->
+  <!-- ==================== BUG MODAL ==================== -->
   <div class="modal-overlay" id="bugModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -813,6 +190,17 @@
             </select>
           </div>
         </div>
+
+        <!-- Visible to Roles -->
+        <div class="form-group">
+          <label>Visible to Roles</label>
+          <div class="roles-checkbox-row" id="visibleRolesGroup">
+            <label class="role-check"><input type="checkbox" name="visRole" value="admin"> Admin</label>
+            <label class="role-check"><input type="checkbox" name="visRole" value="manager"> Manager</label>
+            <label class="role-check"><input type="checkbox" name="visRole" value="developer"> Developer</label>
+            <label class="role-check"><input type="checkbox" name="visRole" value="tester"> Tester</label>
+          </div>
+        </div>
         <div class="form-actions">
           <button type="button" class="btn" id="cancelModal">Cancel</button>
           <button type="submit" class="btn primary" id="submitBtn">Create Bug</button>
@@ -824,379 +212,9 @@
   <!-- Toast container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- ==================== SDKs ==================== -->
+  <!-- SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
-  <script>
-    /* ========================================================
-       STATE
-    ======================================================== */
-    let db = null;
-    let allBugs = [];
-    let currentFilter = 'all';
-    let editingId = null;
-    let authMode = 'sign-in'; // 'sign-in' or 'sign-up'
-
-    /* ========================================================
-       HELPER: dynamic script loader
-    ======================================================== */
-    function loadScript(src, attrs = {}) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.crossOrigin = 'anonymous';
-        for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    /* ========================================================
-       INIT — fetch config, init Firebase, init Clerk via CDN
-    ======================================================== */
-    document.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const res = await fetch('/config');
-        if (!res.ok) throw new Error('Config fetch failed');
-        const cfg = await res.json();
-
-        // Firebase
-        firebase.initializeApp({
-          apiKey:            cfg.firebase.apiKey,
-          authDomain:        cfg.firebase.authDomain,
-          projectId:         cfg.firebase.projectId,
-          storageBucket:     cfg.firebase.storageBucket,
-          messagingSenderId: cfg.firebase.messagingSenderId,
-          appId:             cfg.firebase.appId,
-        });
-        db = firebase.firestore();
-
-        // Clerk — derive Frontend API domain from publishable key
-        const pk = cfg.clerkPublishableKey;
-        const clerkDomain = atob(pk.split('_')[2]).slice(0, -1);
-
-        // 1. Load the Clerk UI bundle
-        await loadScript(`https://${clerkDomain}/npm/@clerk/ui@1/dist/ui.browser.js`);
-
-        // 2. Load the Clerk JS SDK (v6 CDN style)
-        await loadScript(
-          `https://${clerkDomain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,
-          { 'data-clerk-publishable-key': pk }
-        );
-
-        // 3. Initialize Clerk
-        await window.Clerk.load({
-          ui: { ClerkUI: window.__internal_ClerkUICtor },
-        });
-
-        // Hide the loading spinner
-        document.getElementById('authLoading').classList.add('hidden');
-
-        if (window.Clerk.user) {
-          // Already signed in → go straight to app
-          showApp();
-        } else {
-          // Mount Sign-In component
-          mountSignIn();
-        }
-
-      } catch (err) {
-        console.error('Init error:', err);
-        document.getElementById('authLoading').innerHTML =
-          '<div style="color:var(--red);">⚠️ Failed to load. Make sure<br><code>node server.js</code> is running.</div>';
-      }
-    });
-
-    /* ========================================================
-       CLERK AUTH – mount / unmount helpers
-    ======================================================== */
-    function mountSignIn() {
-      authMode = 'sign-in';
-      const signInEl = document.getElementById('clerk-sign-in');
-      const signUpEl = document.getElementById('clerk-sign-up');
-
-      // Unmount any existing components
-      try { window.Clerk.unmountSignUp(signUpEl); } catch(e) {}
-      signUpEl.classList.add('hidden');
-
-      signInEl.classList.remove('hidden');
-      window.Clerk.mountSignIn(signInEl, {
-        afterSignInUrl: window.location.href,
-        afterSignUpUrl: window.location.href,
-      });
-
-      document.getElementById('toggleLink').textContent = 'Sign up';
-      document.getElementById('authToggle').innerHTML =
-        "Don't have an account? <a id=\"toggleLink\">Sign up</a>";
-      document.getElementById('toggleLink').onclick = mountSignUp;
-
-      // Listen for auth state changes
-      window.Clerk.addListener(({ user }) => {
-        if (user) showApp();
-      });
-    }
-
-    function mountSignUp() {
-      authMode = 'sign-up';
-      const signInEl = document.getElementById('clerk-sign-in');
-      const signUpEl = document.getElementById('clerk-sign-up');
-
-      // Unmount any existing components
-      try { window.Clerk.unmountSignIn(signInEl); } catch(e) {}
-      signInEl.classList.add('hidden');
-
-      signUpEl.classList.remove('hidden');
-      window.Clerk.mountSignUp(signUpEl, {
-        afterSignInUrl: window.location.href,
-        afterSignUpUrl: window.location.href,
-      });
-
-      document.getElementById('authToggle').innerHTML =
-        'Already have an account? <a id="toggleLink">Sign in</a>';
-      document.getElementById('toggleLink').onclick = mountSignIn;
-
-      // Listen for auth state changes
-      window.Clerk.addListener(({ user }) => {
-        if (user) showApp();
-      });
-    }
-
-    /* ========================================================
-       SHOW APP (after auth)
-    ======================================================== */
-    function showApp() {
-      // Hide auth screen
-      document.getElementById('authScreen').classList.add('hidden');
-      // Show main app
-      document.getElementById('appMain').classList.remove('hidden');
-
-      // Populate user info
-      const user = window.Clerk.user;
-      const name = user.fullName || user.firstName || user.username || 'User';
-      const email = user.primaryEmailAddress?.emailAddress || '';
-      document.getElementById('userName').textContent = name;
-      document.getElementById('userEmail').textContent = email;
-
-      // Avatar
-      const avatarEl = document.getElementById('userAvatar');
-      if (user.imageUrl) {
-        avatarEl.innerHTML = `<img src="${user.imageUrl}" alt="${name}" />`;
-      } else {
-        avatarEl.textContent = name.charAt(0).toUpperCase();
-      }
-
-      // Load bugs
-      loadBugs();
-    }
-
-    /* ========================================================
-       SIGN OUT
-    ======================================================== */
-    document.getElementById('signOutBtn').addEventListener('click', async () => {
-      if (!window.Clerk) return;
-      await window.Clerk.signOut();
-      // Reset UI
-      document.getElementById('appMain').classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
-      document.getElementById('authLoading').classList.add('hidden');
-      mountSignIn();
-    });
-
-    /* ========================================================
-       LOAD BUGS
-    ======================================================== */
-    async function loadBugs() {
-      if (!db) return;
-      showLoadingState();
-      try {
-        const snap = await db.collection('bugs').orderBy('createdAt', 'desc').get();
-        allBugs = [];
-        snap.forEach(doc => allBugs.push({ id: doc.id, ...doc.data() }));
-        renderBugs();
-      } catch (err) {
-        try {
-          const snap = await db.collection('bugs').get();
-          allBugs = [];
-          snap.forEach(doc => allBugs.push({ id: doc.id, ...doc.data() }));
-          renderBugs();
-        } catch (e) {
-          console.error('Load error:', e);
-          showToast('Failed to load bugs', 'error');
-        }
-      }
-    }
-
-    /* ========================================================
-       RENDER BUGS
-    ======================================================== */
-    function renderBugs() {
-      const list = document.getElementById('bugList');
-      const filtered = currentFilter === 'all'
-        ? allBugs
-        : allBugs.filter(b => b.status === currentFilter);
-
-      document.getElementById('bugCount').innerHTML =
-        `Showing <span>${filtered.length}</span> of <span>${allBugs.length}</span> bugs`;
-
-      if (filtered.length === 0) {
-        list.innerHTML = `
-          <li class="empty-state">
-            <div class="empty-icon">🎉</div>
-            <h3>${currentFilter === 'all' ? 'No bugs yet' : 'No ' + currentFilter + ' bugs'}</h3>
-            <p>${currentFilter === 'all' ? 'Click "New Bug" to report your first issue.' : 'Try a different filter.'}</p>
-          </li>`;
-        return;
-      }
-
-      list.innerHTML = '';
-      filtered.forEach((bug, i) => {
-        const li = document.createElement('li');
-        li.className = 'bug-item';
-        li.style.animationDelay = `${i * 0.05}s`;
-
-        const priority = bug.priority || 'medium';
-        const statusClass = bug.status === 'open' ? 'status-open'
-                          : bug.status === 'closed' ? 'status-closed'
-                          : 'status-in-progress';
-        const statusLabel = bug.status === 'in-progress' ? 'In Progress'
-                          : bug.status.charAt(0).toUpperCase() + bug.status.slice(1);
-
-        li.innerHTML = `
-          <div class="priority-dot ${priority}"></div>
-          <div class="bug-info">
-            <div class="bug-title">${escapeHtml(bug.title)}</div>
-            <div class="bug-meta">${bug.description ? escapeHtml(bug.description).substring(0, 80) : 'No description'}</div>
-          </div>
-          <span class="bug-status ${statusClass}">${statusLabel}</span>
-          <div class="bug-actions">
-            <button title="Edit" onclick="openEdit('${bug.id}')">✎</button>
-            <button class="delete" title="Delete" onclick="deleteBug('${bug.id}')">✕</button>
-          </div>
-        `;
-        list.appendChild(li);
-      });
-    }
-
-    function showLoadingState() {
-      document.getElementById('bugList').innerHTML =
-        '<li class="loading"><div class="spinner"></div>Fetching bugs…</li>';
-    }
-
-    function escapeHtml(str) {
-      const d = document.createElement('div');
-      d.textContent = str || '';
-      return d.innerHTML;
-    }
-
-    /* ========================================================
-       ADD / EDIT
-    ======================================================== */
-    function openModal(isEdit = false) {
-      document.getElementById('modalTitle').textContent = isEdit ? 'Edit Bug' : 'New Bug Report';
-      document.getElementById('submitBtn').textContent  = isEdit ? 'Save Changes' : 'Create Bug';
-      document.getElementById('bugModal').classList.add('visible');
-    }
-
-    function closeModalFn() {
-      document.getElementById('bugModal').classList.remove('visible');
-      document.getElementById('bugForm').reset();
-      editingId = null;
-    }
-
-    function openEdit(id) {
-      const bug = allBugs.find(b => b.id === id);
-      if (!bug) return;
-      editingId = id;
-      document.getElementById('inputTitle').value    = bug.title || '';
-      document.getElementById('inputDesc').value     = bug.description || '';
-      document.getElementById('inputStatus').value   = bug.status || 'open';
-      document.getElementById('inputPriority').value = bug.priority || 'medium';
-      openModal(true);
-    }
-
-    async function handleSubmit(e) {
-      e.preventDefault();
-      const title       = document.getElementById('inputTitle').value.trim();
-      const description = document.getElementById('inputDesc').value.trim();
-      const status      = document.getElementById('inputStatus').value;
-      const priority    = document.getElementById('inputPriority').value;
-      if (!title) return;
-
-      try {
-        if (editingId) {
-          await db.collection('bugs').doc(editingId).update({ title, description, status, priority });
-          showToast('Bug updated', 'success');
-        } else {
-          await db.collection('bugs').add({
-            title, description, status, priority,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            createdBy: window.Clerk?.user?.primaryEmailAddress?.emailAddress || 'anonymous',
-          });
-          showToast('Bug created', 'success');
-        }
-        closeModalFn();
-        await loadBugs();
-      } catch (err) {
-        console.error(err);
-        showToast('Operation failed — check Firestore rules', 'error');
-      }
-    }
-
-    /* ========================================================
-       DELETE
-    ======================================================== */
-    async function deleteBug(id) {
-      if (!confirm('Delete this bug?')) return;
-      try {
-        await db.collection('bugs').doc(id).delete();
-        showToast('Bug deleted', 'success');
-        await loadBugs();
-      } catch (err) {
-        console.error(err);
-        showToast('Delete failed', 'error');
-      }
-    }
-
-    /* ========================================================
-       TOAST
-    ======================================================== */
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      toast.className = `toast ${type}`;
-      toast.textContent = msg;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3000);
-    }
-
-    /* ========================================================
-       FILTER PILLS
-    ======================================================== */
-    document.querySelectorAll('.filter-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        currentFilter = pill.dataset.filter;
-        renderBugs();
-      });
-    });
-
-    /* ========================================================
-       EVENT BINDINGS
-    ======================================================== */
-    document.getElementById('addBugBtn').addEventListener('click', () => openModal(false));
-    document.getElementById('closeModal').addEventListener('click', closeModalFn);
-    document.getElementById('cancelModal').addEventListener('click', closeModalFn);
-    document.getElementById('bugModal').addEventListener('click', e => {
-      if (e.target === e.currentTarget) closeModalFn();
-    });
-    document.getElementById('bugForm').addEventListener('submit', handleSubmit);
-    document.getElementById('refreshBtn').addEventListener('click', () => {
-      showToast('Refreshing…', 'info');
-      loadBugs();
-    });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
